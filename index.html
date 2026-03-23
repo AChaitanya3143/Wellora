@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WELLORA — Deepali Sujit Patil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root {
+  --cream: #f9f6f0;
+  --cream-warm: #f4ede0;
+  --sage: #5a8a6a;
+  --sage-light: #7ab88a;
+  --sage-pale: #c8e0cc;
+  --mint: #e8f5ec;
+  --mint-bright: #d0eedb;
+  --forest: #2d5a3d;
+  --forest-deep: #1a3d28;
+  --gold: #c8922a;
+  --gold-light: #e8b84a;
+  --text-dark: #1a2e1e;
+  --text-mid: #3d6048;
+  --text-muted: #6e907a;
+  --white: #ffffff;
+  --border: rgba(90,138,106,0.18);
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--cream);
+  color: var(--text-dark);
+  font-family: 'DM Sans', sans-serif;
+  overflow-x: hidden;
+}
+
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: var(--mint); }
+::-webkit-scrollbar-thumb { background: var(--sage); border-radius: 2px; }
+
+/* ─── LOADER ─── */
+#loader {
+  position: fixed; inset: 0; z-index: 9999;
+  background: var(--forest-deep);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  transition: opacity 0.9s ease, visibility 0.9s;
+}
+#loader.gone { opacity: 0; visibility: hidden; pointer-events: none; }
+
+.loader-name {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(3rem, 10vw, 7rem);
+  font-weight: 900;
+  color: var(--cream);
+  letter-spacing: -0.02em;
+  animation: loaderReveal 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.loader-name span { color: var(--sage-light); }
+.loader-sub {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.8rem;
+  color: rgba(255,255,255,0.4);
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  margin-top: 1rem;
+  animation: loaderReveal 1s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+}
+.loader-bar {
+  width: 200px; height: 1px;
+  background: rgba(255,255,255,0.1);
+  margin-top: 3rem;
+  border-radius: 1px; overflow: hidden;
+  animation: loaderReveal 1s ease 0.3s both;
+}
+.loader-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--sage-light), var(--gold-light));
+  animation: barFill 2.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+@keyframes barFill { from { width: 0; } to { width: 100%; } }
+@keyframes loaderReveal {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── NAV ─── */
+nav {
+  position: fixed; top: 0; width: 100%; z-index: 1000;
+  padding: 1.4rem 3rem;
+  display: flex; align-items: center; justify-content: space-between;
+  transition: all 0.4s ease;
+}
+nav.scrolled {
+  background: rgba(249, 246, 240, 0.92);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 1rem 3rem;
+  box-shadow: 0 2px 40px rgba(45,90,61,0.06);
+}
+.nav-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.6rem; font-weight: 900;
+  color: var(--white);
+  text-decoration: none;
+  letter-spacing: -0.01em;
+  transition: color 0.3s;
+}
+nav.scrolled .nav-logo { color: var(--forest); }
+.nav-links { display: flex; gap: 2.5rem; list-style: none; }
+.nav-links a {
+  font-size: 0.82rem; font-weight: 500;
+  color: rgba(255,255,255,0.75);
+  text-decoration: none;
+  letter-spacing: 0.04em;
+  transition: color 0.3s;
+}
+nav.scrolled .nav-links a { color: var(--text-muted); }
+.nav-links a:hover { color: var(--sage-light); }
+nav.scrolled .nav-links a:hover { color: var(--forest); }
+.nav-cta {
+  font-size: 0.82rem; font-weight: 500;
+  padding: 0.55rem 1.4rem;
+  border: 1px solid rgba(255,255,255,0.4);
+  color: var(--white);
+  text-decoration: none; border-radius: 100px;
+  transition: all 0.3s; letter-spacing: 0.04em;
+}
+nav.scrolled .nav-cta { border-color: var(--border); color: var(--forest); }
+.nav-cta:hover { background: var(--white); color: var(--forest); }
+nav.scrolled .nav-cta:hover { background: var(--forest); color: var(--white); border-color: var(--forest); }
+
+.hamburger { display: none; background: none; border: none; cursor: pointer; flex-direction: column; gap: 5px; padding: 4px; }
+.hamburger span { display: block; width: 22px; height: 1.5px; background: var(--white); transition: 0.3s; }
+nav.scrolled .hamburger span { background: var(--forest); }
+
+/* ─── HERO ─── */
+#hero {
+  min-height: 100vh;
+  background: var(--forest-deep);
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+
+#three-canvas {
+  position: absolute; inset: 0; z-index: 1;
+  pointer-events: none;
+}
+
+.hero-overlay {
+  position: absolute; inset: 0; z-index: 2;
+  background: radial-gradient(ellipse 80% 60% at 50% 50%, rgba(26,61,40,0.3) 0%, rgba(26,61,40,0.7) 100%);
+}
+
+.hero-content {
+  position: relative; z-index: 3;
+  text-align: center;
+  padding: 0 2rem;
+  max-width: 900px;
+}
+
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  font-size: 0.72rem; font-weight: 500;
+  color: var(--sage-light);
+  letter-spacing: 0.3em; text-transform: uppercase;
+  margin-bottom: 2rem;
+  animation: heroUp 1s cubic-bezier(0.16, 1, 0.3, 1) 0.6s both;
+}
+.hero-eyebrow::before, .hero-eyebrow::after {
+  content: '';
+  width: 30px; height: 1px;
+  background: var(--sage-light); opacity: 0.6;
+}
+
+.hero-name {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(3.5rem, 9vw, 8rem);
+  font-weight: 900;
+  color: var(--white);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  margin-bottom: 1rem;
+  animation: heroUp 1s cubic-bezier(0.16, 1, 0.3, 1) 0.75s both;
+}
+.hero-name .first { display: block; }
+.hero-name .last {
+  display: block;
+  color: var(--sage-light);
+  font-style: italic;
+}
+
+.hero-brand {
+  font-family: 'DM Sans', sans-serif;
+  font-size: clamp(0.85rem, 2vw, 1.1rem);
+  font-weight: 300;
+  color: rgba(255,255,255,0.55);
+  letter-spacing: 0.08em;
+  margin-bottom: 3rem;
+  animation: heroUp 1s cubic-bezier(0.16, 1, 0.3, 1) 0.9s both;
+}
+.hero-brand strong { color: rgba(255,255,255,0.85); font-weight: 500; }
+
+.hero-ctas {
+  display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+  animation: heroUp 1s cubic-bezier(0.16, 1, 0.3, 1) 1.05s both;
+}
+
+.btn-hero-primary {
+  font-size: 0.88rem; font-weight: 500;
+  padding: 0.9rem 2rem; border-radius: 100px;
+  background: var(--sage-light);
+  color: var(--forest-deep);
+  text-decoration: none; border: none; cursor: pointer;
+  letter-spacing: 0.04em;
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 30px rgba(122,184,138,0.35);
+}
+.btn-hero-primary:hover { background: var(--white); transform: translateY(-3px); box-shadow: 0 8px 40px rgba(122,184,138,0.4); }
+
+.btn-hero-ghost {
+  font-size: 0.88rem; font-weight: 400;
+  padding: 0.9rem 2rem; border-radius: 100px;
+  background: transparent;
+  color: rgba(255,255,255,0.75);
+  text-decoration: none;
+  border: 1px solid rgba(255,255,255,0.25);
+  letter-spacing: 0.04em;
+  transition: all 0.35s;
+}
+.btn-hero-ghost:hover { border-color: rgba(255,255,255,0.6); color: var(--white); background: rgba(255,255,255,0.06); }
+
+.hero-stats {
+  display: flex; gap: 0; justify-content: center;
+  margin-top: 5rem;
+  animation: heroUp 1s cubic-bezier(0.16, 1, 0.3, 1) 1.2s both;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 16px;
+  overflow: hidden;
+  backdrop-filter: blur(10px);
+  background: rgba(255,255,255,0.04);
+  width: fit-content;
+  margin-left: auto; margin-right: auto;
+}
+.hero-stat {
+  padding: 1.4rem 2.5rem;
+  text-align: center;
+  border-right: 1px solid rgba(255,255,255,0.1);
+}
+.hero-stat:last-child { border-right: none; }
+.hero-stat .n {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem; font-weight: 700;
+  color: var(--sage-light);
+  line-height: 1;
+}
+.hero-stat .l { font-size: 0.7rem; color: rgba(255,255,255,0.4); margin-top: 0.3rem; letter-spacing: 0.06em; }
+
+.scroll-hint {
+  position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+  z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 0.6rem;
+  animation: heroUp 1s ease 1.5s both;
+}
+.scroll-hint span { font-size: 0.65rem; color: rgba(255,255,255,0.35); letter-spacing: 0.2em; text-transform: uppercase; }
+.scroll-line {
+  width: 1px; height: 40px;
+  background: linear-gradient(to bottom, rgba(255,255,255,0.4), transparent);
+  animation: scrollPulse 2s ease-in-out infinite;
+}
+@keyframes scrollPulse { 0%,100% { opacity: 0.4; transform: scaleY(1); } 50% { opacity: 1; transform: scaleY(0.8) translateY(8px); } }
+
+@keyframes heroUp {
+  from { opacity: 0; transform: translateY(35px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── SECTION COMMONS ─── */
+.section-pad { padding: 7rem 2rem; }
+.container { max-width: 1140px; margin: 0 auto; }
+
+.label-tag {
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  font-size: 0.7rem; font-weight: 500;
+  color: var(--sage);
+  letter-spacing: 0.25em; text-transform: uppercase;
+  margin-bottom: 1.2rem;
+}
+.label-tag::before { content: ''; width: 20px; height: 1px; background: var(--sage); }
+
+.section-heading {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 900;
+  color: var(--forest-deep);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.section-heading .ital { font-style: italic; color: var(--sage); }
+
+.divider-line {
+  width: 40px; height: 2px;
+  background: linear-gradient(90deg, var(--sage), var(--gold));
+  border-radius: 1px; margin: 1.5rem 0;
+}
+
+/* ─── ABOUT ─── */
+#about { background: var(--white); }
+.about-grid {
+  display: grid; grid-template-columns: 1fr 1.2fr;
+  gap: 5rem; align-items: center;
+}
+.about-visual {
+  position: relative;
+}
+.about-photo-frame {
+  width: 100%; aspect-ratio: 4/5;
+  border-radius: 24px;
+  position: relative; overflow: hidden;
+  box-shadow: 0 30px 80px rgba(45,90,61,0.18);
+}
+.about-photo-frame img {
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: center top;
+  display: block;
+  filter: saturate(1.05) brightness(0.97);
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.about-photo-frame:hover img { transform: scale(1.04); }
+.about-photo-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to bottom, transparent 50%, rgba(26,61,40,0.35) 100%);
+  border-radius: 24px;
+}
+
+.about-float-card {
+  position: absolute; bottom: -1.5rem; right: -1.5rem;
+  background: var(--white);
+  border-radius: 16px;
+  padding: 1.2rem 1.6rem;
+  box-shadow: 0 10px 40px rgba(45,90,61,0.12);
+  border: 1px solid var(--border);
+  animation: floatCard 5s ease-in-out infinite;
+}
+@keyframes floatCard { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.about-float-card .big { font-family: 'Playfair Display', serif; font-size: 2.2rem; font-weight: 900; color: var(--forest); }
+.about-float-card .small { font-size: 0.7rem; color: var(--text-muted); letter-spacing: 0.06em; }
+
+.about-badge {
+  position: absolute; top: 1.5rem; left: -1.5rem;
+  background: var(--forest-deep);
+  color: var(--sage-light);
+  border-radius: 12px;
+  padding: 0.8rem 1.2rem;
+  font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase;
+  box-shadow: 0 8px 30px rgba(26,61,40,0.25);
+  animation: floatCard 5s ease-in-out 1s infinite;
+}
+
+.about-name {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.2rem, 4vw, 3rem);
+  font-weight: 900;
+  color: var(--forest-deep);
+  line-height: 1.1;
+  margin-bottom: 0.4rem;
+  letter-spacing: -0.02em;
+}
+.about-name .sub { font-size: 0.6em; font-weight: 400; color: var(--sage); font-style: italic; display: block; }
+.about-role {
+  font-size: 0.82rem; color: var(--gold);
+  letter-spacing: 0.15em; text-transform: uppercase;
+  font-weight: 500; margin-bottom: 2rem;
+}
+.about-text { font-size: 0.97rem; color: var(--text-mid); line-height: 1.9; margin-bottom: 1.2rem; }
+.about-quote {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.15rem; font-style: italic;
+  color: var(--forest);
+  border-left: 3px solid var(--sage-light);
+  padding-left: 1.2rem; margin: 2rem 0;
+  line-height: 1.6;
+}
+
+.about-kpis { display: flex; gap: 1.5rem; margin-top: 2rem; flex-wrap: wrap; }
+.kpi {
+  background: var(--mint);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.4rem;
+  transition: all 0.3s;
+  flex: 1; min-width: 100px;
+}
+.kpi:hover { background: var(--sage-pale); transform: translateY(-3px); box-shadow: 0 8px 30px rgba(45,90,61,0.1); }
+.kpi .n { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; color: var(--forest); }
+.kpi .l { font-size: 0.72rem; color: var(--text-muted); margin-top: 0.2rem; }
+
+/* ─── TRANSFORMATION ─── */
+#transformation {
+  background: var(--forest-deep);
+  position: relative; overflow: hidden;
+}
+#transformation::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%235a8a6a' fill-opacity='0.06'%3E%3Ccircle cx='30' cy='30' r='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.transform-inner { position: relative; z-index: 1; }
+.transform-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 4rem; align-items: start; }
+
+.transform-heading {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 900;
+  color: var(--white);
+  line-height: 1.1; letter-spacing: -0.02em;
+  margin-bottom: 1.5rem;
+}
+.transform-heading span { color: var(--sage-light); font-style: italic; }
+.transform-text { font-size: 0.95rem; color: rgba(255,255,255,0.55); line-height: 1.9; margin-bottom: 1rem; }
+
+.milestones { display: flex; flex-direction: column; gap: 1rem; }
+.milestone {
+  display: flex; align-items: center; gap: 1.2rem;
+  padding: 1.2rem 1.4rem;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(122,184,138,0.15);
+  border-radius: 14px;
+  transition: all 0.3s;
+}
+.milestone:hover { background: rgba(122,184,138,0.08); border-color: rgba(122,184,138,0.3); transform: translateX(6px); }
+.ms-icon {
+  width: 44px; height: 44px; flex-shrink: 0;
+  background: rgba(122,184,138,0.12);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem;
+  color: var(--sage-light);
+}
+.ms-t { font-size: 0.92rem; font-weight: 500; color: var(--white); }
+.ms-s { font-size: 0.78rem; color: rgba(255,255,255,0.4); margin-top: 0.2rem; }
+
+/* ─── SERVICES ─── */
+#services { background: var(--cream); }
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 1.2rem; margin-top: 3.5rem;
+}
+.service-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 1.8rem;
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer; position: relative; overflow: hidden;
+}
+.service-card::after {
+  content: '';
+  position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--sage), var(--gold));
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 0.4s ease; border-radius: 0 0 18px 18px;
+}
+.service-card:hover { transform: translateY(-6px); box-shadow: 0 20px 60px rgba(45,90,61,0.1); border-color: var(--sage-pale); }
+.service-card:hover::after { transform: scaleX(1); }
+.svc-icon {
+  width: 48px; height: 48px;
+  background: linear-gradient(135deg, var(--mint), var(--sage-pale));
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--forest);
+  font-size: 1.2rem;
+  margin-bottom: 1rem;
+  transition: all 0.3s;
+}
+.service-card:hover .svc-icon {
+  background: linear-gradient(135deg, var(--sage-pale), var(--sage-light));
+  color: var(--forest-deep);
+}
+.service-card h3 { font-family: 'DM Serif Display', serif; font-size: 1.05rem; color: var(--forest-deep); margin-bottom: 0.5rem; }
+.service-card p { font-size: 0.82rem; color: var(--text-muted); line-height: 1.7; }
+.svc-time { font-size: 0.7rem; color: var(--sage); margin-top: 0.8rem; letter-spacing: 0.05em; }
+
+/* ─── PROGRAMS ─── */
+#programs { background: var(--mint); }
+.programs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.8rem; margin-top: 3.5rem; }
+.prog-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 2.5rem;
+  transition: all 0.4s;
+  position: relative;
+}
+.prog-card.featured {
+  background: var(--forest-deep);
+  border-color: transparent;
+  box-shadow: 0 30px 80px rgba(26,61,40,0.2);
+}
+.prog-card:hover { transform: translateY(-8px); box-shadow: 0 25px 70px rgba(45,90,61,0.12); }
+.prog-card.featured:hover { box-shadow: 0 30px 90px rgba(26,61,40,0.3); }
+
+.popular-badge {
+  display: inline-block;
+  background: var(--gold);
+  color: var(--white);
+  font-size: 0.62rem; font-weight: 600;
+  letter-spacing: 0.15em; text-transform: uppercase;
+  padding: 0.3rem 0.9rem; border-radius: 100px;
+  margin-bottom: 1.5rem;
+}
+.prog-num { font-size: 0.68rem; color: var(--sage); letter-spacing: 0.2em; margin-bottom: 0.8rem; }
+.prog-card.featured .prog-num { color: var(--sage-light); }
+.prog-card h3 { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; color: var(--forest-deep); margin-bottom: 0.7rem; }
+.prog-card.featured h3 { color: var(--white); }
+.prog-card p { font-size: 0.87rem; color: var(--text-muted); line-height: 1.8; margin-bottom: 1.5rem; }
+.prog-card.featured p { color: rgba(255,255,255,0.55); }
+.prog-features { list-style: none; display: flex; flex-direction: column; gap: 0.55rem; }
+.prog-features li { display: flex; align-items: center; gap: 0.7rem; font-size: 0.85rem; color: var(--text-mid); }
+.prog-card.featured .prog-features li { color: rgba(255,255,255,0.7); }
+.prog-features li::before { content: '\f00c'; font-family: 'Font Awesome 6 Free'; font-weight: 900; color: var(--sage); font-size: 0.7rem; flex-shrink: 0; }
+.prog-card.featured .prog-features li::before { color: var(--sage-light); }
+
+/* ─── TESTIMONIALS ─── */
+#testimonials { background: var(--white); }
+.testimonials-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-top: 3.5rem; }
+.testi-card {
+  background: var(--cream);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 2rem;
+  transition: all 0.3s;
+}
+.testi-card:hover { transform: translateY(-5px); box-shadow: 0 20px 60px rgba(45,90,61,0.09); background: var(--white); }
+.testi-stars { color: var(--gold); font-size: 0.85rem; letter-spacing: 0.08em; margin-bottom: 0.8rem; }
+.testi-result {
+  display: inline-block;
+  background: var(--mint);
+  border: 1px solid var(--sage-pale);
+  color: var(--forest);
+  font-size: 0.7rem; letter-spacing: 0.08em;
+  padding: 0.3rem 0.8rem; border-radius: 100px;
+  font-weight: 500; margin-bottom: 1rem;
+}
+.testi-text { font-size: 0.87rem; color: var(--text-mid); line-height: 1.85; margin-bottom: 1.5rem; font-style: italic; }
+.testi-author { display: flex; align-items: center; gap: 0.9rem; }
+.testi-avatar {
+  width: 44px; height: 44px;
+  background: linear-gradient(135deg, var(--sage), var(--forest));
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Playfair Display', serif;
+  font-size: 0.9rem; font-weight: 700; color: var(--white); flex-shrink: 0;
+}
+.testi-name { font-weight: 600; font-size: 0.9rem; color: var(--forest-deep); }
+.testi-meta { font-size: 0.74rem; color: var(--text-muted); }
+
+/* ─── PHILOSOPHY ─── */
+#philosophy { background: var(--cream); }
+.pillars-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1.2rem; margin-top: 3rem; }
+.pillar {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 2rem;
+  text-align: center;
+  transition: all 0.35s;
+}
+.pillar:hover { transform: translateY(-6px); box-shadow: 0 20px 60px rgba(45,90,61,0.09); }
+.pillar-icon {
+  width: 64px; height: 64px;
+  background: linear-gradient(135deg, var(--mint), var(--sage-pale));
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 1.5rem;
+  color: var(--forest);
+  font-size: 1.4rem;
+  transition: all 0.3s;
+}
+.pillar:hover .pillar-icon {
+  background: linear-gradient(135deg, var(--sage-pale), var(--sage-light));
+  box-shadow: 0 8px 25px rgba(90,138,106,0.25);
+}
+.pillar h3 { font-family: 'DM Serif Display', serif; font-size: 1.05rem; color: var(--forest-deep); margin-bottom: 0.6rem; }
+.pillar p { font-size: 0.82rem; color: var(--text-muted); line-height: 1.7; }
+
+.philosophy-quote {
+  margin-top: 4rem; text-align: center;
+  padding: 3.5rem 3rem;
+  background: var(--forest-deep);
+  border-radius: 24px;
+  position: relative; overflow: hidden;
+}
+.philosophy-quote::before {
+  content: '"';
+  position: absolute; top: -1rem; left: 2rem;
+  font-family: 'Playfair Display', serif;
+  font-size: 12rem; color: rgba(122,184,138,0.08); line-height: 1;
+}
+.philosophy-quote p {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.3rem, 3vw, 2rem);
+  font-weight: 700; font-style: italic;
+  color: var(--white);
+  line-height: 1.4;
+  position: relative; z-index: 1;
+}
+.philosophy-quote cite {
+  display: block; margin-top: 1.2rem;
+  font-size: 0.72rem; color: rgba(255,255,255,0.35);
+  letter-spacing: 0.25em; text-transform: uppercase;
+  font-style: normal; position: relative; z-index: 1;
+}
+
+/* ─── METRICS ─── */
+#metrics { background: var(--mint); padding: 5rem 2rem; }
+.metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1.2rem; margin-top: 3rem; }
+.metric-box {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 2rem 1.2rem;
+  text-align: center;
+  transition: all 0.3s;
+}
+.metric-box:hover { transform: translateY(-5px); box-shadow: 0 15px 50px rgba(45,90,61,0.1); }
+.metric-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.5rem; font-weight: 700;
+  color: var(--forest);
+  line-height: 1;
+}
+.metric-label { font-size: 0.74rem; color: var(--text-muted); margin-top: 0.4rem; letter-spacing: 0.04em; }
+
+/* ─── SOCIAL ─── */
+#social { background: var(--white); }
+.social-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 3rem; }
+.social-card {
+  border-radius: 20px;
+  padding: 2.5rem;
+  text-align: center;
+  transition: all 0.35s;
+  position: relative; overflow: hidden;
+}
+.social-card.ig { background: linear-gradient(135deg, #fdf0e8, #f5e8f0); border: 1px solid rgba(200,146,42,0.2); }
+.social-card.yt { background: linear-gradient(135deg, #f0f5e8, #e8f5ea); border: 1px solid var(--border); }
+.social-card:hover { transform: translateY(-6px); box-shadow: 0 20px 60px rgba(45,90,61,0.1); }
+.social-platform {
+  font-size: 2rem; margin-bottom: 0.8rem; display: block;
+}
+.social-card h3 { font-family: 'DM Serif Display', serif; font-size: 1.3rem; color: var(--forest-deep); margin-bottom: 0.5rem; }
+.social-card p { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.2rem; line-height: 1.7; }
+.social-handle { font-size: 0.75rem; color: var(--sage); letter-spacing: 0.08em; margin-bottom: 1.5rem; }
+.btn-social {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  font-size: 0.82rem; font-weight: 500;
+  padding: 0.7rem 1.6rem; border-radius: 100px;
+  text-decoration: none; letter-spacing: 0.04em;
+  transition: all 0.3s; border: 1px solid;
+}
+.btn-social.ig-btn { border-color: var(--gold); color: var(--gold); }
+.btn-social.ig-btn:hover { background: var(--gold); color: var(--white); }
+.btn-social.yt-btn { border-color: var(--sage); color: var(--sage); }
+.btn-social.yt-btn:hover { background: var(--sage); color: var(--white); }
+
+/* ─── CONTACT ─── */
+#contact { background: var(--cream); }
+.contact-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 5rem; }
+.contact-info-text { font-size: 0.95rem; color: var(--text-mid); line-height: 1.9; margin-bottom: 2rem; }
+.contact-details { display: flex; flex-direction: column; gap: 1rem; }
+.contact-item {
+  display: flex; align-items: center; gap: 1rem;
+  padding: 1rem 1.2rem;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition: all 0.3s;
+}
+.contact-item:hover { border-color: var(--sage-pale); transform: translateX(4px); box-shadow: 0 4px 20px rgba(45,90,61,0.06); }
+.contact-item .ico { font-size: 1rem; width: 22px; text-align: center; color: var(--sage); }
+.contact-item .itxt { font-size: 0.85rem; color: var(--text-muted); }
+.contact-item .itxt strong { color: var(--forest-deep); display: block; font-weight: 500; }
+
+.contact-form { display: flex; flex-direction: column; gap: 1rem; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+.form-group label { font-size: 0.68rem; font-weight: 500; color: var(--sage); letter-spacing: 0.15em; text-transform: uppercase; }
+.form-group input, .form-group select, .form-group textarea {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.8rem 1rem;
+  color: var(--text-dark);
+  font-family: 'DM Sans', sans-serif; font-size: 0.88rem;
+  outline: none;
+  transition: border-color 0.3s, box-shadow 0.3s;
+  -webkit-appearance: none;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+  border-color: var(--sage);
+  box-shadow: 0 0 0 3px rgba(90,138,106,0.1);
+}
+.form-group select option { background: var(--white); }
+.form-group textarea { resize: vertical; min-height: 110px; }
+
+.btn-submit {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.92rem; font-weight: 500;
+  padding: 1rem 2rem; border-radius: 100px;
+  background: var(--forest-deep);
+  color: var(--white); border: none; cursor: pointer;
+  letter-spacing: 0.04em;
+  transition: all 0.35s; position: relative; overflow: hidden;
+}
+.btn-submit:hover { background: var(--forest); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(26,61,40,0.25); }
+
+/* ─── BOOKING CTA ─── */
+#booking {
+  background: var(--forest-deep);
+  text-align: center; padding: 7rem 2rem;
+  position: relative; overflow: hidden;
+}
+#booking::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 60% 50% at 50% 50%, rgba(90,138,106,0.12), transparent);
+}
+.booking-content { position: relative; z-index: 2; max-width: 680px; margin: 0 auto; }
+.booking-label { display: inline-flex; align-items: center; gap: 0.6rem; font-size: 0.7rem; color: var(--sage-light); letter-spacing: 0.25em; text-transform: uppercase; margin-bottom: 1.5rem; }
+#booking h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.2rem, 5vw, 4rem);
+  font-weight: 900; color: var(--white);
+  line-height: 1.1; letter-spacing: -0.02em;
+  margin-bottom: 1.2rem;
+}
+#booking h2 span { color: var(--sage-light); font-style: italic; }
+#booking p { font-size: 0.95rem; color: rgba(255,255,255,0.5); margin-bottom: 2.5rem; line-height: 1.8; }
+.booking-ctas { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+.btn-book-primary {
+  font-size: 0.9rem; font-weight: 500;
+  padding: 0.95rem 2rem; border-radius: 100px;
+  background: var(--sage-light); color: var(--forest-deep);
+  text-decoration: none; transition: all 0.35s;
+  box-shadow: 0 4px 25px rgba(122,184,138,0.3);
+}
+.btn-book-primary:hover { background: var(--white); transform: translateY(-3px); }
+.btn-book-ghost {
+  font-size: 0.9rem; font-weight: 400;
+  padding: 0.95rem 2rem; border-radius: 100px;
+  background: transparent; color: rgba(255,255,255,0.6);
+  text-decoration: none; border: 1px solid rgba(255,255,255,0.2);
+  transition: all 0.35s;
+}
+.btn-book-ghost:hover { border-color: rgba(255,255,255,0.5); color: var(--white); }
+
+/* ─── FOOTER ─── */
+footer {
+  background: #0f2118;
+  border-top: 1px solid rgba(90,138,106,0.15);
+  padding: 4rem 2rem 2rem;
+}
+.footer-grid {
+  display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 3rem; max-width: 1140px; margin: 0 auto 3rem;
+}
+.footer-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem; font-weight: 900;
+  color: var(--white); display: block; margin-bottom: 0.8rem;
+}
+.footer-brand p { font-size: 0.84rem; color: rgba(255,255,255,0.35); line-height: 1.8; margin-bottom: 1.5rem; }
+.footer-socials { display: flex; gap: 0.7rem; }
+.footer-socials a {
+  width: 36px; height: 36px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  color: rgba(255,255,255,0.35); font-size: 0.85rem; text-decoration: none;
+  transition: all 0.3s;
+}
+.footer-socials a:hover { color: var(--sage-light); border-color: rgba(122,184,138,0.3); background: rgba(122,184,138,0.08); }
+.footer-col h4 { font-size: 0.8rem; font-weight: 500; color: rgba(255,255,255,0.6); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 1.2rem; }
+.footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+.footer-col ul a { font-size: 0.84rem; color: rgba(255,255,255,0.3); text-decoration: none; transition: color 0.3s; }
+.footer-col ul a:hover { color: var(--sage-light); }
+.footer-bottom {
+  max-width: 1140px; margin: 0 auto;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 1rem;
+}
+.footer-copy { font-size: 0.74rem; color: rgba(255,255,255,0.25); }
+.footer-tagline { font-family: 'Playfair Display', serif; font-size: 0.9rem; font-style: italic; color: rgba(255,255,255,0.3); }
+
+/* ─── WHATSAPP ─── */
+.wa-float {
+  position: fixed; bottom: 2rem; right: 2rem; z-index: 500;
+  width: 52px; height: 52px;
+  background: #25D366; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-size: 1.5rem;
+  text-decoration: none;
+  box-shadow: 0 4px 20px rgba(37,211,102,0.4);
+  animation: floatCard 4s ease-in-out infinite;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+.wa-float:hover { transform: scale(1.1); box-shadow: 0 6px 30px rgba(37,211,102,0.6); }
+
+/* ─── REVEALS ─── */
+.reveal { opacity: 0; transform: translateY(35px); transition: opacity 0.8s cubic-bezier(0.16,1,0.3,1), transform 0.8s cubic-bezier(0.16,1,0.3,1); }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-l { opacity: 0; transform: translateX(-40px); transition: opacity 0.8s cubic-bezier(0.16,1,0.3,1), transform 0.8s cubic-bezier(0.16,1,0.3,1); }
+.reveal-l.visible { opacity: 1; transform: translateX(0); }
+.reveal-r { opacity: 0; transform: translateX(40px); transition: opacity 0.8s cubic-bezier(0.16,1,0.3,1), transform 0.8s cubic-bezier(0.16,1,0.3,1); }
+.reveal-r.visible { opacity: 1; transform: translateX(0); }
+
+/* ─── MOBILE MENU ─── */
+.mobile-menu {
+  display: none;
+  position: fixed; top: 0; right: -100%; width: 280px; height: 100vh;
+  background: var(--white);
+  z-index: 999;
+  padding: 5rem 2rem 2rem;
+  border-left: 1px solid var(--border);
+  transition: right 0.4s ease;
+  flex-direction: column; gap: 1.5rem;
+  box-shadow: -10px 0 40px rgba(45,90,61,0.1);
+}
+.mobile-menu.open { right: 0; }
+.mobile-menu a { font-size: 1rem; font-weight: 400; color: var(--text-muted); text-decoration: none; border-bottom: 1px solid var(--border); padding-bottom: 1rem; transition: color 0.3s; }
+.mobile-menu a:hover { color: var(--forest); }
+
+/* ─── IMAGE STYLES ─── */
+.transform-images {
+  display: grid; grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto auto;
+  gap: 1rem;
+}
+.transform-images .img-main {
+  grid-column: 1 / -1;
+  aspect-ratio: 16/9;
+  border-radius: 18px; overflow: hidden;
+}
+.transform-images .img-sm {
+  aspect-ratio: 1/1;
+  border-radius: 14px; overflow: hidden;
+}
+.transform-images img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  filter: brightness(0.9) saturate(1.1);
+}
+.transform-images img:hover { transform: scale(1.05); }
+
+/* Image cards in philosophy */
+.philosophy-images {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 1rem; margin-bottom: 3rem;
+}
+.philosophy-images .phi-img {
+  aspect-ratio: 3/4;
+  border-radius: 16px; overflow: hidden;
+  position: relative;
+}
+.philosophy-images img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  filter: saturate(0.9) brightness(0.88);
+  transition: all 0.5s ease;
+}
+.philosophy-images .phi-img:hover img { filter: saturate(1.1) brightness(0.95); transform: scale(1.04); }
+.phi-img-label {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 1.2rem 1rem 0.8rem;
+  background: linear-gradient(to top, rgba(26,61,40,0.85), transparent);
+  color: var(--white);
+  font-size: 0.8rem; font-weight: 500;
+  letter-spacing: 0.06em;
+}
+
+/* Social card image header */
+.social-card-img {
+  width: 100%; aspect-ratio: 16/9;
+  border-radius: 12px; overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+.social-card-img img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  filter: saturate(0.95);
+  transition: transform 0.5s ease;
+}
+.social-card:hover .social-card-img img { transform: scale(1.04); }
+.section-divider { height: 1px; background: linear-gradient(90deg, transparent, var(--sage-pale), transparent); margin: 0; }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 1024px) {
+  .about-grid, .transform-grid, .contact-grid { grid-template-columns: 1fr; gap: 3rem; }
+  .about-float-card { right: 1rem; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 768px) {
+  .nav-links, .nav-cta { display: none; }
+  .hamburger { display: flex; }
+  .mobile-menu { display: flex; }
+  .social-cards { grid-template-columns: 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+  nav { padding: 1rem 1.5rem; }
+  .hero-stats { flex-direction: row; }
+  .hero-stat { padding: 1rem 1.5rem; }
+}
+@media (max-width: 600px) {
+  .hero-stats { flex-direction: column; width: 100%; }
+  .hero-stat { border-right: none !important; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  .hero-stat:last-child { border-bottom: none; }
+  .footer-grid { grid-template-columns: 1fr; }
+  .footer-bottom { flex-direction: column; text-align: center; }
+  .programs-grid { grid-template-columns: 1fr; }
+  .section-pad { padding: 5rem 1.5rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-name">WELL<span>ORA</span></div>
+  <div class="loader-sub">Inner Peace · Outer Power</div>
+  <div class="loader-bar"><div class="loader-bar-fill"></div></div>
+</div>
+
+<!-- WHATSAPP -->
+<a href="https://wa.me/91XXXXXXXXXX" class="wa-float" target="_blank" aria-label="WhatsApp">
+  <i class="fab fa-whatsapp"></i>
+</a>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">WELLORA</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#programs">Programs</a></li>
+    <li><a href="#testimonials">Results</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#booking" class="nav-cta">Book Now</a>
+  <button class="hamburger" id="hamburger">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#about" onclick="closeMobile()">About</a>
+  <a href="#services" onclick="closeMobile()">Services</a>
+  <a href="#programs" onclick="closeMobile()">Programs</a>
+  <a href="#testimonials" onclick="closeMobile()">Results</a>
+  <a href="#philosophy" onclick="closeMobile()">Philosophy</a>
+  <a href="#contact" onclick="closeMobile()">Contact</a>
+  <a href="#booking" onclick="closeMobile()" style="margin-top:auto; background:var(--forest-deep); color:var(--white); border-radius:10px; padding:1rem; text-align:center; border:none;">Book a Session</a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="three-canvas"></canvas>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Now Accepting New Clients</div>
+    <h1 class="hero-name">
+      <span class="first">Deepali</span>
+      <span class="last">Sujit Patil</span>
+    </h1>
+    <p class="hero-brand">Wellness Coach &amp; Nurse · <strong>WELLORA</strong> · Thane, Maharashtra</p>
+    <div class="hero-ctas">
+      <a href="#booking" class="btn-hero-primary">Start Your Journey</a>
+      <a href="#about" class="btn-hero-ghost">Discover More</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="n">140+</div>
+        <div class="l">Lives Transformed</div>
+      </div>
+      <div class="hero-stat">
+        <div class="n">30kg</div>
+        <div class="l">Personal Journey</div>
+      </div>
+      <div class="hero-stat">
+        <div class="n">20+</div>
+        <div class="l">Yrs Experience</div>
+      </div>
+      <div class="hero-stat">
+        <div class="n">6 Yrs</div>
+        <div class="l">Coaching</div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ABOUT -->
+<section id="about" class="section-pad">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-visual reveal-l">
+        <div class="about-photo-frame">
+          <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=800&q=80&fit=crop" alt="Wellness Coaching" loading="lazy">
+          <div class="about-photo-overlay"></div>
+        </div>
+        <div class="about-float-card">
+          <div class="big">30+</div>
+          <div class="small">kg Transformation</div>
+        </div>
+        <div class="about-badge">20+ Years Nursing</div>
+      </div>
+      <div class="reveal-r">
+        <div class="label-tag">Who We Are</div>
+        <div class="about-name">
+          Deepali Sujit Patil
+          <span class="sub">Wellness Coach & Clinical Nurse</span>
+        </div>
+        <div class="about-role">Thane, Maharashtra</div>
+        <div class="divider-line"></div>
+        <p class="about-text">With over 20 years of clinical nursing experience and 6 transformative years as a wellness coach, Deepali brings a unique fusion of medical precision and holistic healing that no ordinary coach can offer.</p>
+        <p class="about-text">Her mission is beautifully simple yet incredibly powerful: <strong style="color:var(--forest);">Make Everyone Fit Forever.</strong> She has personally transformed herself — losing over 30 kg — and has guided 140+ clients through their own breakthrough journeys.</p>
+        <div class="about-quote">
+          "House by House, City by City — Make Maximum People Fit."
+        </div>
+        <div class="about-kpis">
+          <div class="kpi"><div class="n">20+</div><div class="l">Years Nursing</div></div>
+          <div class="kpi"><div class="n">6yr</div><div class="l">Coaching</div></div>
+          <div class="kpi"><div class="n">140+</div><div class="l">Clients</div></div>
+          <div class="kpi"><div class="n">17kg</div><div class="l">Avg Loss</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- TRANSFORMATION -->
+<section id="transformation" class="section-pad">
+  <div class="transform-inner">
+    <div class="container">
+      <div class="transform-grid">
+        <div class="reveal-l">
+          <div class="transform-images">
+            <div class="img-main">
+              <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=800&q=80&fit=crop&crop=center" alt="Fitness transformation" loading="lazy">
+            </div>
+            <div class="img-sm">
+              <img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=400&q=80&fit=crop" alt="Yoga practice" loading="lazy">
+            </div>
+            <div class="img-sm">
+              <img src="https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=400&q=80&fit=crop" alt="Healthy nutrition" loading="lazy">
+            </div>
+          </div>
+        </div>
+        <div class="reveal-r">
+          <div class="label-tag" style="color:var(--sage-light);">The Origin Story</div>
+          <div class="transform-heading">She Lived the<br><span>Transformation</span><br>Before Teaching It</div>
+          <div class="divider-line"></div>
+          <p class="transform-text">Deepali's journey wasn't just professional — it was deeply personal. As a nurse working demanding shifts, she found herself gaining weight and losing vitality. She decided to become her own first patient.</p>
+          <p class="transform-text">Through medical knowledge, herbal wellness, disciplined lifestyle redesign, and sustainable fitness — she lost over 30 kg. Not a quick fix. A complete identity transformation.</p>
+          <div class="milestones" style="margin-top:1.5rem;">
+          <div class="milestone">
+            <div class="ms-icon"><i class="fas fa-weight-scale"></i></div>
+            <div>
+              <div class="ms-t">30+ kg Personal Weight Loss</div>
+              <div class="ms-s">Her own lived transformation — the foundation of WELLORA</div>
+            </div>
+          </div>
+          <div class="milestone">
+            <div class="ms-icon"><i class="fas fa-users"></i></div>
+            <div>
+              <div class="ms-t">140+ Clients Transformed</div>
+              <div class="ms-s">Multiple 15–17 kg client transformations documented</div>
+            </div>
+          </div>
+          <div class="milestone">
+            <div class="ms-icon"><i class="fas fa-stethoscope"></i></div>
+            <div>
+              <div class="ms-t">Medical + Holistic Fusion</div>
+              <div class="ms-s">Nursing background ensures safe, evidence-based coaching</div>
+            </div>
+          </div>
+          <div class="milestone">
+            <div class="ms-icon"><i class="fas fa-leaf"></i></div>
+            <div>
+              <div class="ms-t">Herbal Wellness Integration</div>
+              <div class="ms-s">Ancient herbal wisdom combined with modern science</div>
+            </div>
+          </div>
+          <div class="milestone">
+            <div class="ms-icon"><i class="fas fa-infinity"></i></div>
+            <div>
+              <div class="ms-t">Sustainable Fitness Philosophy</div>
+              <div class="ms-s">No crash diets — only lifelong, joyful transformation</div>
+            </div>
+          </div>
+        </div><!-- end milestones -->
+        </div><!-- end reveal-r -->
+      </div><!-- end transform-grid -->
+    </div><!-- end container -->
+  </div><!-- end transform-inner -->
+</section>
+
+<div class="section-divider"></div>
+
+<!-- SERVICES -->
+<section id="services" class="section-pad">
+  <div class="container">
+    <div class="reveal" style="text-align:center;">
+      <div class="label-tag" style="justify-content:center;">What We Offer</div>
+      <div class="section-heading" style="text-align:center;">Precision <span class="ital">Wellness</span> Services</div>
+      <div class="divider-line" style="margin:1.5rem auto;"></div>
+      <p style="font-size:0.95rem; color:var(--text-muted); max-width:500px; margin:0 auto;">Every service designed with medical precision and holistic care — tailored for real people, real bodies, real lives.</p>
+    </div>
+    <div class="services-grid">
+      <div class="service-card reveal"><span class="svc-icon"><i class="fas fa-user-check"></i></span><h3>1-on-1 Online Coaching</h3><p>Personalized sessions designed around your unique body, lifestyle, and goals. Private. Focused. Transformational.</p><div class="svc-time"><i class="fas fa-clock"></i> 2–4 hrs guidance</div></div>
+      <div class="service-card reveal"><span class="svc-icon"><i class="fas fa-users"></i></span><h3>Group Wellness Programs</h3><p>Community energy amplifies results. Wellness warriors together, making the journey more joyful.</p><div class="svc-time"><i class="fas fa-clock"></i> 1–1.5 hrs sessions</div></div>
+      <div class="service-card reveal"><span class="svc-icon"><i class="fas fa-video"></i></span><h3>Online Consultations</h3><p>Connect from anywhere in India. Expert guidance on health, nutrition, and wellness — from home.</p><div class="svc-time"><i class="fas fa-clock"></i> Flexible timing</div></div>
+      <div class="service-card reveal"><span class="svc-icon"><i class="fas fa-om"></i></span><h3>Yoga Sessions</h3><p>Therapeutic yoga practices rooted in tradition, adapted for modern bodies. Balance your mind-body connection.</p><div class="svc-time"><i class="fas fa-clock"></i> 1–1.5 hrs</div></div>
+      <div class="service-card reveal"><span class="svc-icon"><i class="fas fa-chair"></i></span><h3>Chair Exercises</h3><p>Specially designed for seniors and those with mobility challenges. Stay active and confident at any age.</p><div class="svc-time"><i class="fas fa-clock"></i> 1 hr</div></div>
+      <div class="service-card reveal"><span class="svc-icon"><i class="fas fa-music"></i></span><h3>Zumba Fitness</h3><p>High-energy dance fitness that feels like a celebration. Burn calories without realising you're working out!</p><div class="svc-time"><i class="fas fa-clock"></i> 1–1.5 hrs</div></div>
+      <div class="service-card reveal"><span class="svc-icon"><i class="fas fa-dumbbell"></i></span><h3>Dumbbell Training</h3><p>Structured strength training for toning, fat loss, and functional fitness — beginner to advanced.</p><div class="svc-time"><i class="fas fa-clock"></i> 1–1.5 hrs</div></div>
+      <div class="service-card reveal"><span class="svc-icon"><i class="fas fa-fire-flame-curved"></i></span><h3>Core Workouts</h3><p>Strengthen your powerhouse. Better posture, reduced back pain, and a sculpted midsection.</p><div class="svc-time"><i class="fas fa-clock"></i> 1 hr</div></div>
+      <div class="service-card reveal"><span class="svc-icon"><i class="fas fa-brain"></i></span><h3>Habit Coaching</h3><p>Transform your daily rituals. Build micro-habits that compound into extraordinary health results.</p><div class="svc-time"><i class="fas fa-clock"></i> 2–4 hrs guidance</div></div>
+      <div class="service-card reveal"><span class="svc-icon"><i class="fas fa-apple-whole"></i></span><h3>Nutrition Guidance</h3><p>Evidence-based nutrition plans using whole foods and herbal wisdom. No starvation — just smart eating.</p><div class="svc-time"><i class="fas fa-clock"></i> 2–4 hrs</div></div>
+      <div class="service-card reveal"><span class="svc-icon"><i class="fas fa-heart-pulse"></i></span><h3>Mental Wellness Sessions</h3><p>Stress management, mindfulness, and emotional resilience training. A strong mind builds a stronger body.</p><div class="svc-time"><i class="fas fa-clock"></i> 2–4 hrs</div></div>
+      <div class="service-card reveal"><span class="svc-icon"><i class="fas fa-sun"></i></span><h3>Daily Positive Lifestyle</h3><p>Morning routines, evening wind-downs, and everything in between for sustainable transformation.</p><div class="svc-time"><i class="fas fa-clock"></i> Ongoing support</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- PROGRAMS -->
+<section id="programs" class="section-pad">
+  <div class="container">
+    <div class="reveal" style="text-align:center;">
+      <div class="label-tag" style="justify-content:center;">Wellora Programs</div>
+      <div class="section-heading" style="text-align:center;">Choose Your <span class="ital">Path</span></div>
+      <div class="divider-line" style="margin:1.5rem auto;"></div>
+    </div>
+    <div class="programs-grid">
+      <div class="prog-card reveal">
+        <div class="prog-num">PROGRAM 01</div>
+        <h3>WELLORA IGNITE</h3>
+        <p>The perfect entry point for beginners ready to break old patterns and build a powerful wellness foundation.</p>
+        <ul class="prog-features">
+          <li>4-week structured plan</li>
+          <li>Nutrition kickstart guide</li>
+          <li>3 live group sessions/week</li>
+          <li>Habit tracking framework</li>
+          <li>WhatsApp community access</li>
+        </ul>
+      </div>
+      <div class="prog-card featured reveal">
+        <div class="popular-badge">Most Popular</div>
+        <div class="prog-num">PROGRAM 02</div>
+        <h3>WELLORA TRANSFORM</h3>
+        <p>The complete 12-week immersive transformation — our most popular program with proven 15–17 kg results.</p>
+        <ul class="prog-features">
+          <li>12-week personalised roadmap</li>
+          <li>1-on-1 weekly coaching call</li>
+          <li>Custom nutrition + exercise plan</li>
+          <li>Daily guidance messages</li>
+          <li>Yoga + Zumba + Strength combo</li>
+          <li>Mental wellness integration</li>
+          <li>24/7 support access</li>
+        </ul>
+      </div>
+      <div class="prog-card reveal">
+        <div class="prog-num">PROGRAM 03</div>
+        <h3>WELLORA ELITE</h3>
+        <p>For those committed to total life mastery. Medical-grade wellness planning with Deepali's full attention.</p>
+        <ul class="prog-features">
+          <li>6-month elite coaching</li>
+          <li>Bi-weekly 1-on-1 sessions</li>
+          <li>Full health assessment</li>
+          <li>Herbal wellness protocol</li>
+          <li>Diabetes & lifestyle disease support</li>
+          <li>VIP direct access to Deepali</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials" class="section-pad">
+  <div class="container">
+    <div class="reveal" style="text-align:center;">
+      <div class="label-tag" style="justify-content:center;">Real People. Real Results</div>
+      <div class="section-heading" style="text-align:center;">What Our <span class="ital">Clients Say</span></div>
+      <div class="divider-line" style="margin:1.5rem auto;"></div>
+    </div>
+    <div class="testimonials-grid">
+      <div class="testi-card reveal">
+        <div class="testi-stars">★★★★★</div>
+        <div class="testi-result">–17 kg in 14 weeks</div>
+        <p class="testi-text">"I had given up on myself after trying everything for years. Deepali madam understood my body from a medical angle. I lost 17 kg and gained back my entire self-confidence!"</p>
+        <div class="testi-author">
+          <div class="testi-avatar">PR</div>
+          <div><div class="testi-name">Priya Raghunathan</div><div class="testi-meta">34 yrs · Pune · Homemaker</div></div>
+        </div>
+      </div>
+      <div class="testi-card reveal">
+        <div class="testi-stars">★★★★★</div>
+        <div class="testi-result">Diabetes controlled + –12 kg</div>
+        <p class="testi-text">"My doctor told me I was pre-diabetic. Within 3 months with Wellora, my sugar levels normalized, I lost 12 kg, and my doctor was genuinely shocked!"</p>
+        <div class="testi-author">
+          <div class="testi-avatar">SK</div>
+          <div><div class="testi-name">Suresh Kulkarni</div><div class="testi-meta">52 yrs · Thane · Bank Manager</div></div>
+        </div>
+      </div>
+      <div class="testi-card reveal">
+        <div class="testi-stars">★★★★★</div>
+        <div class="testi-result">–15 kg + anxiety free</div>
+        <p class="testi-text">"I came for weight loss but got so much more. My anxiety has reduced massively, my sleep is better, and I wake up excited for my morning sessions."</p>
+        <div class="testi-author">
+          <div class="testi-avatar">AM</div>
+          <div><div class="testi-name">Ananya Mehta</div><div class="testi-meta">27 yrs · Mumbai · IT Professional</div></div>
+        </div>
+      </div>
+      <div class="testi-card reveal">
+        <div class="testi-stars">★★★★★</div>
+        <div class="testi-result">Senior fitness transformation</div>
+        <p class="testi-text">"I'm 67 years old and Deepali's Chair Exercises program gave me back my independence and energy. I feel 20 years younger!"</p>
+        <div class="testi-author">
+          <div class="testi-avatar">VD</div>
+          <div><div class="testi-name">Vasudha Deshpande</div><div class="testi-meta">67 yrs · Thane · Retired Teacher</div></div>
+        </div>
+      </div>
+      <div class="testi-card reveal">
+        <div class="testi-stars">★★★★★</div>
+        <div class="testi-result">–16 kg after pregnancy</div>
+        <p class="testi-text">"Post-pregnancy, I felt completely lost in my own body. The Wellora Transform program was exactly what I needed — 16 kg gone and I feel like myself again!"</p>
+        <div class="testi-author">
+          <div class="testi-avatar">NS</div>
+          <div><div class="testi-name">Neha Sharma</div><div class="testi-meta">31 yrs · Navi Mumbai · New Mom</div></div>
+        </div>
+      </div>
+      <div class="testi-card reveal">
+        <div class="testi-stars">★★★★★</div>
+        <div class="testi-result">Teen confidence boost</div>
+        <p class="testi-text">"My son lost 13 kg, joined his school sports team, and is now the most confident kid in his class. We are forever grateful to Deepali madam!"</p>
+        <div class="testi-author">
+          <div class="testi-avatar">RP</div>
+          <div><div class="testi-name">Ritu Patil</div><div class="testi-meta">Parent · Kalyan · Son aged 16</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- PHILOSOPHY -->
+<section id="philosophy" class="section-pad">
+  <div class="container">
+    <div class="reveal" style="text-align:center;">
+      <div class="label-tag" style="justify-content:center;">The Wellora Way</div>
+      <div class="section-heading" style="text-align:center;">Our Core <span class="ital">Philosophy</span></div>
+      <div class="divider-line" style="margin:1.5rem auto;"></div>
+    </div>
+    <div class="philosophy-images reveal">
+      <div class="phi-img">
+        <img src="https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=600&q=80&fit=crop" alt="Meditation" loading="lazy">
+        <div class="phi-img-label"><i class="fas fa-om" style="margin-right:0.4rem;"></i>Mindfulness</div>
+      </div>
+      <div class="phi-img">
+        <img src="https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=600&q=80&fit=crop" alt="Herbal Wellness" loading="lazy">
+        <div class="phi-img-label"><i class="fas fa-leaf" style="margin-right:0.4rem;"></i>Herbal Healing</div>
+      </div>
+      <div class="phi-img">
+        <img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=600&q=80&fit=crop" alt="Nutrition" loading="lazy">
+        <div class="phi-img-label"><i class="fas fa-apple-whole" style="margin-right:0.4rem;"></i>Nutrition</div>
+      </div>
+    </div>
+    <div class="pillars-grid">
+      <div class="pillar reveal"><div class="pillar-icon"><i class="fas fa-stethoscope"></i></div><h3>Medical Knowledge</h3><p>20+ years of nursing expertise ensures every plan is safe and medically sound — especially for diabetes, hypertension, and chronic conditions.</p></div>
+      <div class="pillar reveal"><div class="pillar-icon"><i class="fas fa-seedling"></i></div><h3>Herbal Wellness</h3><p>Ancient Ayurvedic and herbal wisdom integrated with modern nutrition science. Natural remedies that work with your body.</p></div>
+      <div class="pillar reveal"><div class="pillar-icon"><i class="fas fa-yin-yang"></i></div><h3>Lifestyle Transformation</h3><p>We redesign your entire daily life — sleep, stress, habits, relationships with food. Everything is addressed holistically.</p></div>
+      <div class="pillar reveal"><div class="pillar-icon"><i class="fas fa-infinity"></i></div><h3>Sustainable Fitness</h3><p>No crash diets. No extreme regimens. Only joyful, sustainable practices you'll maintain for life. Fitness that fits your real life.</p></div>
+    </div>
+    <div class="philosophy-quote reveal">
+      <p>"Stronger Mind. Sharper Life. Wellness, Redefined."</p>
+      <cite>— Deepali Sujit Patil · WELLORA</cite>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- METRICS -->
+<section id="metrics">
+  <div class="container section-pad">
+    <div class="reveal" style="text-align:center;">
+      <div class="label-tag" style="justify-content:center;">Impact Dashboard</div>
+      <div class="section-heading" style="text-align:center;">Numbers That <span class="ital">Speak Truth</span></div>
+      <div class="divider-line" style="margin:1.5rem auto;"></div>
+    </div>
+    <div class="metrics-grid">
+      <div class="metric-box reveal"><div class="metric-num" data-target="140" data-suffix="+">140+</div><div class="metric-label">Clients Served</div></div>
+      <div class="metric-box reveal"><div class="metric-num">30kg</div><div class="metric-label">Personal Transformation</div></div>
+      <div class="metric-box reveal"><div class="metric-num">17kg</div><div class="metric-label">Avg Client Loss</div></div>
+      <div class="metric-box reveal"><div class="metric-num" data-target="20" data-suffix="+">20+</div><div class="metric-label">Years Nursing</div></div>
+      <div class="metric-box reveal"><div class="metric-num">6</div><div class="metric-label">Years Coaching</div></div>
+      <div class="metric-box reveal"><div class="metric-num">12</div><div class="metric-label">Service Offerings</div></div>
+      <div class="metric-box reveal"><div class="metric-num">98%</div><div class="metric-label">Client Satisfaction</div></div>
+      <div class="metric-box reveal"><div class="metric-num">∞</div><div class="metric-label">Lives We Aim to Touch</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- SOCIAL -->
+<section id="social" class="section-pad">
+  <div class="container">
+    <div class="reveal" style="text-align:center; margin-bottom:3rem;">
+      <div class="label-tag" style="justify-content:center;">Stay Connected</div>
+      <div class="section-heading" style="text-align:center;">Follow the <span class="ital">Wellora Journey</span></div>
+      <div class="divider-line" style="margin:1.5rem auto;"></div>
+    </div>
+    <div class="social-cards">
+      <div class="social-card ig reveal-l">
+        <div class="social-card-img">
+          <img src="https://images.unsplash.com/photo-1552674605-db6ffd4facb5?w=600&q=80&fit=crop" alt="Instagram fitness content" loading="lazy">
+        </div>
+        <i class="fab fa-instagram social-platform" style="color:var(--gold);"></i>
+        <h3>Instagram</h3>
+        <p>Daily fitness tips, client transformation reels, motivational content, and behind-the-scenes of the Wellora lifestyle.</p>
+        <div class="social-handle">@wellora.deepali</div>
+        <a href="#" class="btn-social ig-btn"><i class="fab fa-instagram"></i> Follow on Instagram</a>
+      </div>
+      <div class="social-card yt reveal-r">
+        <div class="social-card-img">
+          <img src="https://images.unsplash.com/photo-1594737625785-a6cbdabd333c?w=600&q=80&fit=crop" alt="YouTube wellness content" loading="lazy">
+        </div>
+        <i class="fab fa-youtube social-platform" style="color:#e53935;"></i>
+        <h3>YouTube</h3>
+        <p>Free workout sessions, nutrition guides, live Q&As, and full-length Zumba and Yoga classes you can join anytime.</p>
+        <div class="social-handle">Wellora by Deepali Patil</div>
+        <a href="#" class="btn-social yt-btn"><i class="fab fa-youtube"></i> Subscribe on YouTube</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- CONTACT -->
+<section id="contact" class="section-pad">
+  <div class="container">
+    <div class="contact-grid">
+      <div class="reveal-l">
+        <div class="label-tag">Get In Touch</div>
+        <div class="section-heading">Let's Begin Your <span class="ital">Journey</span></div>
+        <div class="divider-line"></div>
+        <p class="contact-info-text">Have questions? Want to know which program is right for you? Reach out — Deepali personally responds to every message. Your transformation starts with a single conversation.</p>
+        <div class="contact-details">
+          <div class="contact-item">
+            <span class="ico"><i class="fas fa-map-marker-alt"></i></span>
+            <div class="itxt"><strong>Thane, Maharashtra, India</strong>Online sessions available across India</div>
+          </div>
+          <div class="contact-item">
+            <span class="ico"><i class="fab fa-whatsapp"></i></span>
+            <div class="itxt"><strong>WhatsApp</strong>Click the floating button to chat directly</div>
+          </div>
+          <div class="contact-item">
+            <span class="ico"><i class="fab fa-instagram"></i></span>
+            <div class="itxt"><strong>@wellora.deepali</strong>DM on Instagram for quick responses</div>
+          </div>
+          <div class="contact-item">
+            <span class="ico"><i class="fas fa-clock"></i></span>
+            <div class="itxt"><strong>Session Timings</strong>Exercise: 1–1.5 hrs · Guidance: 2–4 hrs</div>
+          </div>
+        </div>
+      </div>
+      <div class="reveal-r">
+        <div class="contact-form">
+          <div class="form-row">
+            <div class="form-group"><label>First Name</label><input type="text" placeholder="Priya"></div>
+            <div class="form-group"><label>Last Name</label><input type="text" placeholder="Sharma"></div>
+          </div>
+          <div class="form-group"><label>Email Address</label><input type="email" placeholder="you@example.com"></div>
+          <div class="form-group"><label>Phone Number</label><input type="tel" placeholder="+91 XXXXX XXXXX"></div>
+          <div class="form-group">
+            <label>Primary Goal</label>
+            <select>
+              <option value="">What brings you to Wellora?</option>
+              <option>Weight Loss</option>
+              <option>Diabetes Management</option>
+              <option>Stress & Mental Wellness</option>
+              <option>General Fitness</option>
+              <option>Senior Fitness</option>
+              <option>Post-Pregnancy Recovery</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Message</label><textarea placeholder="Tell us about your health journey..."></textarea></div>
+          <button class="btn-submit" type="button" id="submitBtn">Send Message — Begin Transformation</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- BOOKING -->
+<section id="booking">
+  <div class="booking-content reveal">
+    <div class="booking-label"><i class="fas fa-star" style="font-size:0.6rem;"></i> Take Action Today <i class="fas fa-star" style="font-size:0.6rem;"></i></div>
+    <h2>Ready to <span>Transform</span><br>Your Life Forever?</h2>
+    <p>Over 140 people have already made the decision that changed their lives. The best time to start was yesterday. The next best time is right now.</p>
+    <div class="booking-ctas">
+      <a href="#contact" class="btn-book-primary"><i class="fas fa-calendar-check" style="margin-right:0.5rem;"></i>Book a Free Discovery Call</a>
+      <a href="#programs" class="btn-book-ghost"><i class="fas fa-list" style="margin-right:0.5rem;"></i>View All Programs</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <span class="footer-logo">WELLORA</span>
+      <p>Making Everyone Fit Forever — House by House, City by City. Where Medical Science meets Holistic Wellness.</p>
+      <div class="footer-socials">
+        <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+        <a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+        <a href="#" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+        <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Services</h4>
+      <ul>
+        <li><a href="#">1-on-1 Coaching</a></li>
+        <li><a href="#">Group Programs</a></li>
+        <li><a href="#">Yoga Sessions</a></li>
+        <li><a href="#">Zumba Fitness</a></li>
+        <li><a href="#">Nutrition Guidance</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Programs</h4>
+      <ul>
+        <li><a href="#">Wellora Ignite</a></li>
+        <li><a href="#">Wellora Transform</a></li>
+        <li><a href="#">Wellora Elite</a></li>
+        <li><a href="#">Senior Wellness</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Links</h4>
+      <ul>
+        <li><a href="#about">About Deepali</a></li>
+        <li><a href="#testimonials">Testimonials</a></li>
+        <li><a href="#philosophy">Philosophy</a></li>
+        <li><a href="#booking">Book a Session</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2025 WELLORA · Deepali Sujit Patil · Thane, Maharashtra</div>
+    <div class="footer-tagline">"Inner Peace. Outer Power."</div>
+    <div class="footer-copy">Designed with <i class="fas fa-heart" style="color:var(--sage-light);font-size:0.75rem;"></i> for Wellness</div>
+  </div>
+</footer>
+
+<script>
+// ─── LOADER ───
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('gone');
+    document.body.style.overflow = '';
+  }, 2600);
+});
+document.body.style.overflow = 'hidden';
+
+// ─── THREE.JS FLOATING FRUITS ───
+(function() {
+  const canvas = document.getElementById('three-canvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setClearColor(0x000000, 0);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 100);
+  camera.position.z = 12;
+
+  function resize() {
+    const w = canvas.parentElement.offsetWidth;
+    const h = canvas.parentElement.offsetHeight;
+    renderer.setSize(w, h);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  // Lighting
+  const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+  scene.add(ambientLight);
+  const dirLight = new THREE.DirectionalLight(0xc8f0d0, 1.2);
+  dirLight.position.set(5, 8, 5);
+  scene.add(dirLight);
+  const dirLight2 = new THREE.DirectionalLight(0xf0e8c0, 0.5);
+  dirLight2.position.set(-5, -3, 3);
+  scene.add(dirLight2);
+  const pointLight = new THREE.PointLight(0x7ab88a, 1.5, 20);
+  pointLight.position.set(0, 4, 6);
+  scene.add(pointLight);
+
+  // Fruit data — shapes approximating fruits using basic Three.js geometry
+  const fruitDefs = [
+    // Apple — red sphere
+    { type:'apple', color:0xe85858, emissive:0x330000, rough:0.3, w:0.55, h:0.55, d:0.55, bumpScale: 0.02 },
+    // Orange — orange sphere
+    { type:'orange', color:0xf0882a, emissive:0x200e00, rough:0.55, w:0.6, h:0.6, d:0.6 },
+    // Lemon — yellow ellipsoid
+    { type:'lemon', color:0xf5e030, emissive:0x1a1600, rough:0.4, w:0.45, h:0.35, d:0.35 },
+    // Kiwi — greenish sphere
+    { type:'kiwi', color:0x5a8a30, emissive:0x0a1800, rough:0.7, w:0.42, h:0.5, d:0.42 },
+    // Grape — purple small sphere
+    { type:'grape', color:0x9060d0, emissive:0x150820, rough:0.25, w:0.28, h:0.28, d:0.28 },
+    // Watermelon — green large sphere
+    { type:'watermelon', color:0x3a9a3a, emissive:0x031003, rough:0.5, w:0.75, h:0.7, d:0.65 },
+    // Mango — deep yellow-orange ellipsoid
+    { type:'mango', color:0xf0a818, emissive:0x1a0a00, rough:0.45, w:0.5, h:0.62, d:0.4 },
+    // Strawberry — red-ish droplet
+    { type:'strawberry', color:0xd03040, emissive:0x200508, rough:0.35, w:0.38, h:0.45, d:0.38 },
+    // Banana — soft yellow
+    { type:'banana', color:0xf5e040, emissive:0x151000, rough:0.5, w:0.8, h:0.22, d:0.22 },
+    // Avocado — dark green
+    { type:'avocado', color:0x3d6e3a, emissive:0x060e05, rough:0.65, w:0.45, h:0.6, d:0.42 },
+    // Cherry — deep red
+    { type:'cherry', color:0xaa1a2a, emissive:0x150305, rough:0.2, w:0.25, h:0.25, d:0.25 },
+    // Lime — bright green
+    { type:'lime', color:0x80cc30, emissive:0x0a1800, rough:0.4, w:0.38, h:0.38, d:0.38 },
+    // Peach — soft pink-orange
+    { type:'peach', color:0xf0a878, emissive:0x180a04, rough:0.4, w:0.52, h:0.52, d:0.52 },
+    // Blueberry — tiny blue
+    { type:'blueberry', color:0x5050c8, emissive:0x06060e, rough:0.2, w:0.22, h:0.22, d:0.22 },
+    // Pear — green
+    { type:'pear', color:0x90c840, emissive:0x0a1200, rough:0.5, w:0.44, h:0.58, d:0.44 },
+  ];
+
+  const fruits = [];
+  const count = 60;
+
+  for (let i = 0; i < count; i++) {
+    const def = fruitDefs[i % fruitDefs.length];
+    const geo = new THREE.SphereGeometry(1, 20, 16);
+    const mat = new THREE.MeshStandardMaterial({
+      color: def.color,
+      emissive: def.emissive,
+      roughness: def.rough || 0.4,
+      metalness: 0.05,
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+
+    // Random position spread wide
+    mesh.position.set(
+      (Math.random() - 0.5) * 28,
+      (Math.random() - 0.5) * 18,
+      (Math.random() - 0.5) * 10 - 2
+    );
+    // Ellipsoid-like scaling
+    mesh.scale.set(
+      def.w * (0.7 + Math.random() * 0.6),
+      def.h * (0.7 + Math.random() * 0.6),
+      def.d * (0.7 + Math.random() * 0.6)
+    );
+    mesh.rotation.set(
+      Math.random() * Math.PI * 2,
+      Math.random() * Math.PI * 2,
+      Math.random() * Math.PI * 2
+    );
+
+    const speed = {
+      x: (Math.random() - 0.5) * 0.003,
+      y: (Math.random() - 0.5) * 0.003 + 0.0008,
+      rotX: (Math.random() - 0.5) * 0.008,
+      rotY: (Math.random() - 0.5) * 0.008,
+      rotZ: (Math.random() - 0.5) * 0.005,
+      phase: Math.random() * Math.PI * 2,
+      floatAmp: 0.002 + Math.random() * 0.004,
+      floatFreq: 0.3 + Math.random() * 0.5,
+    };
+
+    fruits.push({ mesh, speed, initialY: mesh.position.y });
+    scene.add(mesh);
+  }
+
+  // Subtle particle dust — tiny glowing dots
+  const particleGeo = new THREE.BufferGeometry();
+  const pCount = 150;
+  const pPositions = new Float32Array(pCount * 3);
+  for (let i = 0; i < pCount; i++) {
+    pPositions[i*3]   = (Math.random()-0.5)*30;
+    pPositions[i*3+1] = (Math.random()-0.5)*20;
+    pPositions[i*3+2] = (Math.random()-0.5)*12-2;
+  }
+  particleGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
+  const particleMat = new THREE.PointsMaterial({ color: 0xc8f0d0, size: 0.05, transparent: true, opacity: 0.4 });
+  scene.add(new THREE.Points(particleGeo, particleMat));
+
+  let mouse = { x: 0, y: 0 };
+  document.addEventListener('mousemove', e => {
+    mouse.x = (e.clientX / window.innerWidth - 0.5) * 2;
+    mouse.y = (e.clientY / window.innerHeight - 0.5) * 2;
+  });
+
+  let clock = 0;
+  function animate() {
+    requestAnimationFrame(animate);
+    clock += 0.016;
+
+    // Gentle camera drift following mouse
+    camera.position.x += (mouse.x * 0.8 - camera.position.x) * 0.02;
+    camera.position.y += (-mouse.y * 0.5 - camera.position.y) * 0.02;
+    camera.lookAt(scene.position);
+
+    fruits.forEach(f => {
+      f.mesh.position.x += f.speed.x;
+      f.mesh.position.y += f.speed.y;
+      f.mesh.position.y += Math.sin(clock * f.speed.floatFreq + f.speed.phase) * f.speed.floatAmp;
+      f.mesh.rotation.x += f.speed.rotX;
+      f.mesh.rotation.y += f.speed.rotY;
+      f.mesh.rotation.z += f.speed.rotZ;
+
+      // Wrap around boundaries
+      if (f.mesh.position.x > 15) f.mesh.position.x = -15;
+      if (f.mesh.position.x < -15) f.mesh.position.x = 15;
+      if (f.mesh.position.y > 10) f.mesh.position.y = -10;
+      if (f.mesh.position.y < -10) f.mesh.position.y = 10;
+    });
+
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+
+// ─── NAV SCROLL ───
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 80);
+});
+
+// ─── HAMBURGER ───
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobileMenu');
+hamburger.addEventListener('click', () => mobileMenu.classList.toggle('open'));
+function closeMobile() { mobileMenu.classList.remove('open'); }
+document.addEventListener('click', e => {
+  if (!mobileMenu.contains(e.target) && !hamburger.contains(e.target)) mobileMenu.classList.remove('open');
+});
+
+// ─── SCROLL REVEAL ───
+const revealEls = document.querySelectorAll('.reveal, .reveal-l, .reveal-r');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+revealEls.forEach((el, i) => {
+  el.style.transitionDelay = (i % 6) * 0.06 + 's';
+  observer.observe(el);
+});
+
+// ─── FORM SUBMIT ───
+document.getElementById('submitBtn').addEventListener('click', function() {
+  this.innerHTML = '<i class="fas fa-check" style="margin-right:0.5rem;"></i> Message Sent! Deepali will reach out soon.';
+  this.style.background = 'var(--sage)';
+  setTimeout(() => {
+    this.innerHTML = 'Send Message — Begin Transformation';
+    this.style.background = '';
+  }, 4000);
+});
+
+// ─── ACTIVE NAV ───
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-links a');
+window.addEventListener('scroll', () => {
+  let cur = '';
+  sections.forEach(s => { if (window.scrollY >= s.offsetTop - 120) cur = s.id; });
+  navLinks.forEach(a => {
+    a.style.color = a.getAttribute('href') === '#' + cur ? 'var(--forest)' : '';
+  });
+});
+</script>
+</body>
+</html>
